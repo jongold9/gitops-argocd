@@ -45,7 +45,7 @@ make down
 - **Directories, not branches.** All environments are visible on `main`, and a promotion is a one-line diff.
 - **Self-heal and prune are on.** Manual changes are reverted. Resources removed from git are removed from the cluster.
 - **Deleting an environment directory keeps its workloads.** A mistaken delete should not take prod down; the leftovers are removed by hand.
-- **The project is an allow-list.** Applications can deploy five resource kinds, from two repositories, to `demo-*` namespaces only.
+- **Projects are allow-lists.** The root application can create only Argo CD projects and application sets. Applications can deploy five resource kinds, from two repositories, to `demo-*` namespaces only, and create only those namespaces.
 
 ## Tests
 

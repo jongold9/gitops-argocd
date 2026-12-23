@@ -2,8 +2,8 @@ CLUSTER      := gitops-argocd
 ARGO_VERSION := 10.20.13
 APP_REPO     := https://github.com/jongold9/devops-platform.git
 # Always target the kind cluster, never whatever context is currently active.
-KUBECTL      := kubectl --context kind-$(CLUSTER)
-HELM         := helm --kube-context kind-$(CLUSTER)
+KUBECTL       = kubectl --context kind-$(CLUSTER)
+HELM          = helm --kube-context kind-$(CLUSTER)
 
 .PHONY: up argocd status ui bump-dev promote test e2e down
 
@@ -25,7 +25,7 @@ ui:
 
 bump-dev: ## Point dev at the latest devops-platform commit
 	sha=$$(git ls-remote $(APP_REPO) refs/heads/main | cut -f1) && test -n "$$sha" && \
-		echo "version: $$sha" > envs/dev/version.yaml
+		echo "version: \"$$sha\"" > envs/dev/version.yaml
 	git diff -- envs
 
 promote: ## Give prod exactly what dev runs
@@ -35,8 +35,13 @@ promote: ## Give prod exactly what dev runs
 test:
 	./validate.sh
 
-e2e: argocd
+# Always a fresh cluster, so results of an earlier run cannot pass the test. Kept on failure.
+e2e: CLUSTER := gitops-argocd-e2e
+e2e:
+	kind delete cluster --name $(CLUSTER)
+	$(MAKE) argocd CLUSTER=$(CLUSTER)
 	KUBECTL="$(KUBECTL)" ./e2e.sh
+	kind delete cluster --name $(CLUSTER)
 
 down:
 	kind delete cluster --name $(CLUSTER)

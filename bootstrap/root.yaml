@@ -1,11 +1,29 @@
-# The only manifest applied by hand. Everything else comes from apps/.
+# The only file applied by hand. Everything else comes from apps/.
+# The root project can create Argo CD projects and application sets, nothing else.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/jongold9/gitops-argocd.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: AppProject
+    - group: argoproj.io
+      kind: ApplicationSet
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: root
   namespace: argocd
 spec:
-  project: default
+  project: root
   source:
     repoURL: https://github.com/jongold9/gitops-argocd.git
     targetRevision: main
