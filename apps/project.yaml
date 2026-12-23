@@ -1,0 +1,29 @@
+# Limits what the demo applications may deploy, from where and to which namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # must exist before the applications that use it
+spec:
+  sourceRepos:
+    - https://github.com/jongold9/gitops-argocd.git
+    - https://github.com/jongold9/devops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: demo-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+    - group: networking.k8s.io
+      kind: Ingress

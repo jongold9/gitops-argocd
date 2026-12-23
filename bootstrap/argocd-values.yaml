@@ -1,0 +1,5 @@
+# Single-user demo cluster: no SSO and no notifications, so those pods are off.
+dex:
+  enabled: false
+notifications:
+  enabled: false

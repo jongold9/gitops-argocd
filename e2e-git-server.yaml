@@ -1,0 +1,43 @@
+# Throwaway, unauthenticated git server. Used only by e2e.sh.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: git-server
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git
+  namespace: git-server
+spec:
+  selector:
+    matchLabels:
+      app: git
+  template:
+    metadata:
+      labels:
+        app: git
+    spec:
+      containers:
+        - name: git
+          image: alpine:3.25
+          command: [sh, -c]
+          args:
+            - |
+              apk add --no-cache git git-daemon
+              git init --bare --initial-branch main /srv/gitops.git
+              exec git daemon --reuseaddr --export-all --enable=receive-pack --base-path=/srv
+          readinessProbe:
+            tcpSocket:
+              port: 9418
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git
+  namespace: git-server
+spec:
+  selector:
+    app: git
+  ports:
+    - port: 9418
