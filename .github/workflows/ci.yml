@@ -45,6 +45,7 @@ jobs:
       - name: Show cluster state on failure
         if: failure()
         run: |
+          set +e
           kubectl -n argocd get applications -o yaml | tail -200
           kubectl get pods -A
           kubectl get events -A --sort-by=.lastTimestamp | tail -40

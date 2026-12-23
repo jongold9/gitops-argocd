@@ -15,7 +15,8 @@ spec:
       namespace: demo-*
   clusterResourceWhitelist:
     - group: ""
-      kind: Namespace
+      kind: Namespace # needed by CreateNamespace
+      name: demo-*
   namespaceResourceWhitelist:
     - group: apps
       kind: Deployment
